@@ -1,5 +1,6 @@
 package net.smileycorp.hordes.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -20,7 +21,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ZombieHorse.class)
 public abstract class MixinZombieHorse extends AbstractHorse {
@@ -43,9 +43,9 @@ public abstract class MixinZombieHorse extends AbstractHorse {
 		goalSelector.getAvailableGoals().removeIf(goal -> goal.getGoal() instanceof RunAroundLikeCrazyGoal);
 	}
 
-	@Inject(at=@At("TAIL"), method = "createAttributes", cancellable = true)
-	private static void hordes$createAttributes(CallbackInfoReturnable<AttributeSupplier.Builder> callback) {
-		callback.setReturnValue(callback.getReturnValue().add(Attributes.FOLLOW_RANGE, 35).add(Attributes.ATTACK_DAMAGE, 3));
+	@ModifyReturnValue(at=@At("RETURN"), method = "createAttributes")
+	private static AttributeSupplier.Builder hordes$createAttributes(AttributeSupplier.Builder original) {
+		return original.add(Attributes.FOLLOW_RANGE, 35).add(Attributes.ATTACK_DAMAGE, 3);
 	}
 
 }
