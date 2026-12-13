@@ -73,7 +73,7 @@ public class DrownedPlayer extends Drowned implements PlayerZombie<DrownedPlayer
 		for (EquipmentSlot slot : EquipmentSlot.values()) {
 			ItemStack stack = slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR ? player.getInventory().armor.get(slot.getIndex()) :
 					slot == EquipmentSlot.MAINHAND ? player.getMainHandItem() : player.getOffhandItem();
-			setItemSlot(slot, stack);
+			setItemSlot(slot, stack.copy());
 		}
 		setPlayer(player.getGameProfile());
 	}

@@ -75,7 +75,7 @@ public class HuskPlayer extends Husk implements PlayerZombie<HuskPlayer> {
 		for (EquipmentSlot slot : EquipmentSlot.values()) {
 			ItemStack stack = slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR ? player.getInventory().armor.get(slot.getIndex()) :
 					slot == EquipmentSlot.MAINHAND ? player.getMainHandItem() : player.getOffhandItem();
-			setItemSlot(slot, stack);
+			setItemSlot(slot, stack.copy());
 		}
 		setPlayer(player.getGameProfile());
 	}
@@ -151,7 +151,7 @@ public class HuskPlayer extends Husk implements PlayerZombie<HuskPlayer> {
 	
 	@Override
 	protected void convertToZombieType(EntityType<? extends Zombie> type) {
-		Zombie zombie = convertTo(type, true);
+		Zombie zombie = convertTo(type, false);
 		if (zombie != null) {
 			zombie.handleAttributes(zombie.level().getCurrentDifficultyAt(zombie.blockPosition()).getSpecialMultiplier());
 			zombie.setCanBreakDoors(zombie.supportsBreakDoorGoal() && canBreakDoors());

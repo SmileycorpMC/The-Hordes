@@ -413,8 +413,8 @@ public class HordeEvent {
 	}
 
 	public int getCurrentDay(ServerPlayer player) {
-		return (int) Math.floor((HordeEventConfig.hordeEventByPlayerTime.get() ? player.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME))
-				: player.level().getDayTime()) / HordeEventConfig.dayLength.get());
+		return (int) Math.floor((double) (HordeEventConfig.hordeEventByPlayerTime.get() ? player.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME))
+                : player.level().getDayTime()) / (double) HordeEventConfig.dayLength.get());
 	}
 
 	private void logInfo(Object message) {
@@ -426,7 +426,7 @@ public class HordeEvent {
 	}
 
 	public String toString(String player) {
-		return "OngoingHordeEvent@" + Integer.toHexString(hashCode()) + "[player = " + (player == null ? "null" : player) + ", isActive = " + (timer > 0) +
+		return "HordeEvent@" + Integer.toHexString(hashCode()) + "[player = " + (player == null ? "null" : player) + ", isActive = " + (timer > 0) +
 				", ticksLeft=" + timer + ", entityCount=" + entitiesSpawned.size()+", nextDay=" + nextDay + ", day=" + day+"]";
 	}
 
