@@ -354,7 +354,7 @@ public class HordeEvent {
 
 	public void registerEntity(Mob entity, ServerPlayer player) {
 		HordeSpawn cap = entity.getCapability(HordesCapabilities.HORDESPAWN);
-		if (!isActive() || spawnData == null) {
+		if (!isActive() || spawnData == null || player == null) {
 			if (cap != null) cap.setPlayerUUID("");
 			return;
 		}
