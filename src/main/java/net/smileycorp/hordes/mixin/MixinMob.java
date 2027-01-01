@@ -2,6 +2,7 @@ package net.smileycorp.hordes.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -17,7 +18,6 @@ import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.smileycorp.atlas.api.util.DataUtils;
 import net.smileycorp.atlas.api.util.Func;
 import net.smileycorp.hordes.common.ai.FleeEntityGoal;
@@ -91,13 +91,20 @@ public abstract class MixinMob extends LivingEntity {
 		if (!before.isHordeSpawned()) return converted;
 		String uuid = before.getPlayerUUID();
 		if (!DataUtils.isValidUUID(uuid)) return converted;
-		after.setPlayerUUID(uuid);
+		if (!(level() instanceof ServerLevel serverLevel)) return converted;
+		UUID playerUUID = UUID.fromString(uuid);
 		before.setPlayerUUID("");
-		HordeEvent horde = HordeSavedData.getData((ServerLevel) level()).getEvent(UUID.fromString(uuid));
+		HordeEvent horde = HordeSavedData.getData(serverLevel).getEvent(playerUUID);
 		if (horde != null) {
-			ServerPlayer player = ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayer(UUID.fromString(uuid));
-			horde.registerEntity(converted, player);
 			horde.removeEntity((Mob) (LivingEntity) this);
+			MinecraftServer server = serverLevel.getServer();
+			ServerPlayer player = server != null && server.getPlayerList() != null ? server.getPlayerList().getPlayer(playerUUID) : null;
+			if (player == null || !horde.isActive() || horde.getSpawnData() == null) {
+				after.setPlayerUUID("");
+				return converted;
+			}
+			after.setPlayerUUID(uuid);
+			horde.registerEntity(converted, player);
 			converted.targetSelector.getAvailableGoals().forEach(WrappedGoal::stop);
 			if (converted instanceof PathfinderMob) converted.targetSelector.addGoal(1, new HurtByTargetGoal((PathfinderMob) converted));
 			converted.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(converted, Player.class, true));
@@ -109,14 +116,17 @@ public abstract class MixinMob extends LivingEntity {
 	@Inject(at=@At("TAIL"), method = "convertTo")
 	public void hordes$convertTo$TAIL(EntityType<?> type, boolean keepEquipment, CallbackInfoReturnable<Mob> callback) {
 		Mob converted = callback.getReturnValue();
+		if (converted == null) return;
 		HordeSpawn cap = converted.getCapability(HordesCapabilities.HORDESPAWN);
 		if (cap == null) return;
 		if (!cap.isHordeSpawned()) return;
 		String uuid = cap.getPlayerUUID();
 		if (DataUtils.isValidUUID(uuid)) {
-			ServerPlayer player = ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayer(UUID.fromString(uuid));
+			if (!(level() instanceof ServerLevel serverLevel)) return;
+			MinecraftServer server = serverLevel.getServer();
+			ServerPlayer player = server != null && server.getPlayerList() != null ? server.getPlayerList().getPlayer(UUID.fromString(uuid)) : null;
 			if (player == null) return;
-			HordeEvent horde = HordeSavedData.getData((ServerLevel)level()).getEvent(player);
+			HordeEvent horde = HordeSavedData.getData(serverLevel).getEvent(player);
 			if (horde == null) return;
 			if (!horde.isActive()) return;
 			horde.registerEntity((Mob)(LivingEntity)this, player);
